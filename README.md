@@ -62,8 +62,10 @@ form also has a normal `action`, so it still works without JavaScript.
 **Secure by default.** Settings come only from environment variables, and the
 app refuses to start with DEBUG off unless it has a secret key and a database
 URL. CI runs `manage.py check --deploy --fail-level WARNING`, so HSTS, secure
-cookies, and the SSL redirect are checked on every push. The API token endpoint
-is throttled. The health check never returns error details.
+cookies, and the SSL redirect are checked on every push. Sign-in (web, admin,
+and API token), password reset, and the demo button are rate-limited per IP and
+per username, with counters in the database so every serverless instance shares
+them. The health check never returns error details.
 
 ## API
 

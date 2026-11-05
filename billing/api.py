@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import AnonRateThrottle
 
 from core.api import HasOrganization
+from core.throttling import LoginAccountThrottle
 
 from . import services
 from .models import Client, Invoice
@@ -21,7 +22,7 @@ from .serializers import (
 class TokenView(ObtainAuthToken):
     """POST username and password, get an API token. Throttled against guessing."""
 
-    throttle_classes = [AnonRateThrottle]
+    throttle_classes = [AnonRateThrottle, LoginAccountThrottle]
 
 
 class OrgScopedMixin:

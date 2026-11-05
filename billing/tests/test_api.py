@@ -10,7 +10,8 @@ from billing.models import Client, Invoice
 
 
 @pytest.fixture(autouse=True)
-def reset_throttles():
+def reset_throttles(db):
+    # Throttle counters live in the database cache (see settings.CACHES).
     cache.clear()
 
 

@@ -107,6 +107,17 @@ if DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
     # Safe behind a transaction-mode pooler such as Neon's or PgBouncer.
     DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 
+# Rate-limit counters (core.throttling and DRF throttles) must be shared by every
+# serverless instance, so they live in the database, not per-process memory.
+# The table is created by core/migrations/0001_cache_table.py during `migrate`.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "django_cache",
+        "OPTIONS": {"MAX_ENTRIES": 10000},
+    }
+}
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_USER_MODEL = "accounts.User"
@@ -147,7 +158,15 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 25,
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.UserRateThrottle"],
-    "DEFAULT_THROTTLE_RATES": {"user": "120/minute", "anon": "10/minute"},
+    "DEFAULT_THROTTLE_RATES": {
+        "user": "120/minute",
+        "anon": "10/minute",
+        # core.throttling: sign-in, password reset, and the demo button
+        "login": "10/minute",
+        "login_account": "30/hour",
+        "password_reset": "5/hour",
+        "demo": "5/hour",
+    },
     "EXCEPTION_HANDLER": "core.api.exception_handler",
 }
 
